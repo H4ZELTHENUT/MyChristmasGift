@@ -1,0 +1,719 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Nightmare | Christmas 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+
+:root{
+ --bg:#08090e;--panel:#151720;--line:#49434f;
+ --text:#e5dfe6;--muted:#98909d;--gold:#d9bd82;
+ --red:#a83c49;--purple:#9d83b6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:'Courier Prime',monospace;overflow-x:hidden}
+button{font:inherit;color:#eee;background:#22232e;
+ border:1px solid #62576a;padding:12px;cursor:pointer;transition:.2s}
+button:hover{background:#494052;border-color:var(--gold)}
+button:disabled{opacity:.3;cursor:not-allowed}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+h1,h2,h3{font-family:'Special Elite',serif}
+h1{font-size:clamp(38px,9vw,72px);color:#c6a9c7;
+ text-shadow:3px 3px #000,0 0 25px #89558b;margin:15px 0}
+h2{color:var(--gold)}
+p{line-height:1.6}
+.small{font-size:12px;color:var(--muted);line-height:1.8}
+#intro,#gameover,#ending,#bonnieScene{
+ justify-content:center;align-items:center;text-align:center;padding:20px;
+ background:radial-gradient(ellipse,#29202e,#08090e 75%)}
+.card{max-width:680px;width:100%;padding:28px 20px;
+ background:#11131bea;border:1px solid var(--line);
+ box-shadow:0 0 50px #000;border-radius:4px}
+button.primary{background:#713b62;border-color:#c49cbb;width:100%;margin-top:15px}
+button.danger{background:#692b36;border-color:#a85c68}
+button.activeBtn{background:#735a83;border-color:#d5b9d6}
+#game{flex-direction:column;background:#08090d}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+ padding:12px 15px;background:#11131a;border-bottom:1px solid #38333d}
+#clock{font-size:23px;color:var(--gold)}
+#office{position:relative;height:54vh;min-height:390px;max-height:570px;
+ overflow:hidden;background:
+ radial-gradient(ellipse at 50% 70%,#39303c 0%,#1b1821 42%,#08090d 100%)}
+.wall{position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 100px,#ffffff08 101px 103px)}
+.wall:after{content:"";position:absolute;inset:0;
+ background:linear-gradient(180deg,#0008,transparent 40%,#0009)}
+.door{position:absolute;top:7%;height:78%;width:21%;
+ background:linear-gradient(90deg,#09090d,#33303a,#09090d);
+ border:5px solid #101116;box-shadow:inset 0 0 25px #000}
+#leftDoor{left:0}
+#rightDoor{right:0}
+.door:after{content:"";position:absolute;inset:8%;border:2px solid #66606b}
+.vent{position:absolute;top:20%;width:15%;height:22%;
+ background:repeating-linear-gradient(0deg,#292a31 0 7px,#08090d 8px 11px);
+ border:3px solid #101116;opacity:.8}
+#leftVent{left:22%}
+#rightVent{right:22%}
+#desk{position:absolute;bottom:-4%;left:17%;width:66%;height:30%;
+ background:linear-gradient(#52454b,#28232a 25%,#101015);
+ clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);
+ border-top:5px solid #73606b}
+#fan{position:absolute;bottom:22%;left:47%;font-size:55px;
+ z-index:2;animation:spin 4s linear infinite;filter:grayscale(1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#officeText{position:absolute;top:4%;left:0;width:100%;text-align:center;
+ font-size:11px;color:#c5b7c8;letter-spacing:2px;z-index:3}
+#character{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);
+ width:min(34%,170px);display:none;z-index:4;filter:drop-shadow(0 0 17px #000)}
+#maskOverlay{position:absolute;inset:0;z-index:7;opacity:0;
+ pointer-events:none;transition:.25s;
+ background:repeating-linear-gradient(0deg,#75676b 0 5px,#b8a8a6 6px 9px)}
+#maskOverlay.on{opacity:.75}
+#flashOverlay{position:absolute;inset:0;background:#fff;z-index:8;
+ opacity:0;pointer-events:none}
+#flashOverlay.on{opacity:.85}
+#officeNoise{position:absolute;inset:0;pointer-events:none;z-index:9;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px);
+ opacity:.5}
+#status{padding:10px;text-align:center;font-size:12px;color:var(--gold);
+ background:#101117}
+#musicWrap{padding:10px 15px;background:#171821;border-top:1px solid #36303b}
+#musicBar{height:9px;background:#37333c;margin-top:8px}
+#musicFill{height:100%;width:100%;background:#c9a7c7;transition:width .2s}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);
+ gap:7px;padding:10px;background:#11131a}
+.controls button{font-size:12px;min-height:54px}
+#cameraPanel{display:none;padding:14px;background:#1a1b25;border-top:1px solid #514656}
+#cameraPanel.open{display:block}
+#camView{min-height:115px;padding:14px;text-align:center;
+ background:#08090e;border:1px solid #514653;margin-bottom:12px;
+ display:flex;flex-direction:column;justify-content:center;align-items:center}
+#camCharacter{width:85px;height:85px}
+.cameras{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cameras button{font-size:11px;padding:10px 3px}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);
+ background:#30242e;border:1px solid #997a91;padding:12px 16px;
+ display:none;z-index:30;text-align:center;width:max-content;max-width:90%}
+#power{color:#a7a0ad;font-size:11px}
+#bonnieScene{background:radial-gradient(ellipse,#25202c,#030408 80%)}
+#bonnieScene .card{background:#0b0c12;border-color:#66566b}
+#bonnieArt{width:min(270px,75vw);margin:10px auto}
+#maskMoment{display:none}
+#faceDrag{cursor:grab;touch-action:none}
+#faceDrag:active{cursor:grabbing}
+#ending{background:radial-gradient(ellipse,#463048,#09080d 75%)}
+.letter{background:#e8dfcc;color:#28221f;padding:26px;
+ text-align:left;line-height:1.85;font-size:14px;border-left:5px solid #98546c}
+.letter h2{text-align:center;color:#8c445d}
+#endBonnie{width:130px;margin:auto}
+#gameover{background:radial-gradient(ellipse,#461c29,#08090e 80%)}
+#ponyRoster{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.rosterItem{border:1px solid #423947;padding:10px;background:#101118}
+.rosterItem svg{width:75px;max-width:100%}
+.rosterItem strong{display:block;font-size:11px;margin-top:5px}
+@media(max-width:500px){
+ .controls{grid-template-columns:repeat(2,1fr)}
+ #office{height:47vh;min-height:350px}
+ .cameras{grid-template-columns:repeat(2,1fr)}
+ #ponyRoster{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- INTRO -->
+<section id="intro" class="screen active">
+ <div class="card">
+  <p style="letter-spacing:4px;color:#b29bb4">FAZBEAR ENTERTAINMENT PRESENTS</p>
+  <h1>OUR LITTLE<br>NIGHTMARE</h1>
+  <p style="color:#c8a9c9">FIVE NIGHTS OF FRIENDSHIP</p>
+  <p class="small">
+   Welcome, night guard.<br>
+   Six familiar faces are waiting for you.<br>
+   Watch the cameras. Wind the music box.<br>
+   And remember: the mask might save you.
+  </p>
+  <div id="ponyRoster"></div>
+  <p style="font-size:12px;color:#a75d6b">12:00 AM — NIGHT 1</p>
+  <button class="primary" onclick="startGame()">BEGIN NIGHT</button>
+  <p class="small">Headphones recommended. Best experienced on a computer. ❤️</p>
+ </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+ <div class="topbar">
+  <span style="font-size:11px;letter-spacing:2px">NIGHT 1</span>
+  <span id="clock">12 AM</span>
+  <span id="power">POWER 100%</span>
+ </div>
+ <div id="office">
+  <div class="wall"></div>
+  <div class="door" id="leftDoor"></div>
+  <div class="door" id="rightDoor"></div>
+  <div class="vent" id="leftVent"></div>
+  <div class="vent" id="rightVent"></div>
+  <div id="officeText">SECURITY OFFICE — SIGNAL STABLE</div>
+  <div id="character"></div>
+  <div id="fan">✿</div>
+  <div id="desk"></div>
+  <div id="maskOverlay"></div>
+  <div id="flashOverlay"></div>
+  <div id="officeNoise"></div>
+ </div>
+ <div id="status">Listen carefully. Something is moving...</div>
+ <div id="musicWrap">
+  <div style="display:flex;justify-content:space-between;font-size:11px">
+   <span>CAM 02 — PRIZE CORNER MUSIC BOX</span>
+   <span id="musicNumber">100%</span>
+  </div>
+  <div id="musicBar"><div id="musicFill"></div></div>
+ </div>
+ <div class="controls">
+  <button id="camButton" onclick="toggleCameras()">📹 CAMERAS</button>
+  <button id="maskButton" onclick="toggleMask()">🎭 FREDDY MASK</button>
+  <button onclick="flashlight()">🔦 FLASHLIGHT</button>
+  <button onclick="windBox()">🎵 WIND MUSIC BOX</button>
+ </div>
+ <div class="controls">
+  <button onclick="sealVent('left')">◀ SEAL LEFT VENT</button>
+  <button onclick="sealVent('right')">SEAL RIGHT VENT ▶</button>
+  <button onclick="toggleLight('left')">LEFT HALL LIGHT</button>
+  <button onclick="toggleLight('right')">RIGHT HALL LIGHT</button>
+ </div>
+ <div id="cameraPanel">
+  <div id="camView">
+   <span id="camName">CAM 01 — SHOW STAGE</span>
+   <div id="camCharacter"></div>
+   <span id="camDescription" class="small">No movement detected.</span>
+  </div>
+  <div class="cameras">
+   <button onclick="camera('CAM 01')">CAM 01<br>SHOW STAGE</button>
+   <button onclick="camera('CAM 02')">CAM 02<br>PRIZE CORNER</button>
+   <button onclick="camera('CAM 03')">CAM 03<br>PARTY ROOM</button>
+   <button onclick="camera('CAM 04')">CAM 04<br>LEFT HALL</button>
+   <button onclick="camera('CAM 05')">CAM 05<br>RIGHT HALL</button>
+   <button onclick="camera('CAM 06')">CAM 06<br>LEFT VENT</button>
+   <button onclick="camera('CAM 07')">CAM 07<br>RIGHT VENT</button>
+  </div>
+ </div>
+ <div style="padding:9px;text-align:center;font-size:10px;color:#67616e">
+  FAZBEAR ENTERTAINMENT — EMPLOYEE MONITORING SYSTEM
+ </div>
+</section>
+
+<!-- GAME OVER -->
+<section id="gameover" class="screen">
+ <div class="card">
+  <h1 style="color:#b62d3a">NIGHT FAILED</h1>
+  <h2>YOU DIDN'T MAKE IT.</h2>
+  <p id="failText" class="small"></p>
+  <button class="primary" onclick="startGame()">TRY AGAIN</button>
+  <button onclick="showScreen('intro')">MAIN MENU</button>
+ </div>
+</section>
+
+<!-- BONNIE SECRET -->
+<section id="bonnieScene" class="screen">
+ <div class="card">
+  <p style="letter-spacing:3px;color:#a99aaf">UNIDENTIFIED ANIMATRONIC</p>
+  <h2 id="bonnieTitle">...</h2>
+  <div id="bonnieArt"></div>
+  <p id="bonnieStatus" class="small">
+   Something is standing directly in front of you.
+  </p>
+  <button id="maskSequenceButton" class="primary" onclick="bonnieMask()">
+   PUT ON THE MASK
+  </button>
+  <div id="maskMoment">
+   <p class="small">
+    The room is silent.<br>
+    You can hear the servos moving.<br>
+    Something is VERY close.
+   </p>
+   <button class="primary danger" onclick="removeBonnieMask()">
+    TAKE OFF THE MASK
+   </button>
+  </div>
+ </div>
+</section>
+
+<!-- FACE REMOVAL -->
+<section id="faceScene" class="screen">
+ <div class="card" style="text-align:center">
+  <p style="letter-spacing:3px;color:#ba9ebc">SYSTEM ERROR — UNKNOWN CONNECTION</p>
+  <h2>WAIT...</h2>
+  <p class="small">Something about this animatronic feels different.</p>
+  <div id="tearArt" style="width:min(300px,85vw);margin:auto"></div>
+  <p id="tearInstruction" style="color:var(--gold);font-size:12px">
+   DRAG BONNIE'S FACEPLATE TO REVEAL WHAT'S UNDERNEATH.
+  </p>
+  <button onclick="tearFace()" id="tearButton" class="primary">
+   REMOVE FACEPLATE
+  </button>
+ </div>
+</section>
+
+<!-- ENDING -->
+<section id="ending" class="screen">
+ <div class="card">
+  <p style="letter-spacing:4px;color:#c6a9c5">SYSTEM OVERRIDE</p>
+  <h1 style="font-size:clamp(36px,8vw,52px)">CONNECTION<br>RESTORED</h1>
+  <div id="endBonnie"></div>
+  <h2>WITHERED BONNIE</h2>
+  <p class="small">
+   FACEPLATE REMOVED.<br>
+   MESSAGE FOUND.
+  </p>
+  <div class="letter">
+   <h2>To my favourite person ❤️</h2>
+   <p>Hey love,</p>
+   <p>Merry Christmas, baby.</p>
+   <p>First of all, I want to say I'm sorry. I know things haven't always been easy between us, and I know we've recently gone through a rough patch. I hate that we hurt each other, and I want you to know that I'm genuinely sorry for my part in it.</p>
+   <p>I'm not saying that everything is magically fixed or that we will never disagree again. But I am saying that I want to keep trying, keep learning, and keep choosing us.</p>
+   <p>I'm really grateful that we found our way back to each other. You're someone I never want to take for granted.</p>
+   <p>Just like the six little ponies, I hope we can keep finding the magic in friendship, loyalty, honesty, laughter, kindness and generosity.</p>
+   <p>Thank you for staying, for giving us another chance, and for being you.</p>
+   <p>I love you more than all the animatronics in Freddy Fazbear's Pizza combined.</p>
+   <p style="text-align:right"><b>Forever your girl,<br>❤️ Your favourite person</b></p>
+  </div>
+  <h2 style="margin-top:25px">EVEN BROKEN THINGS CAN FIND THEIR WAY BACK. ❤️</h2>
+  <p class="small">THANK YOU FOR PLAYING.</p>
+  <button onclick="showScreen('intro')">PLAY AGAIN</button>
+ </div>
+</section>
+
+<script>
+// ===========================================
+// OUR LITTLE NIGHTMARE — COMPLETE GAME
+// ===========================================
+
+// Original fan-made pony-inspired animatronic art.
+// Each character is drawn as a small mechanical pony.
+
+const characters=[
+ {name:"Twilight Sparkle",color:"#77539a",mane:"#47315f",
+  accent:"#d6b6e8",eye:"#d9a8ff",mark:"✦",room:"CAM 01",
+  side:"left",type:"music"},
+ {name:"Rainbow Dash",color:"#42a9c4",mane:"#a94772",
+  accent:"#d8eaff",eye:"#b9f4ff",mark:"⚡",room:"CAM 03",
+  side:"right",type:"fast"},
+ {name:"Pinkie Pie",color:"#d77ba9",mane:"#b94c87",
+  accent:"#f7b8d5",eye:"#ffcee8",mark:"★",room:"CAM 03",
+  side:"left",type:"trick"},
+ {name:"Fluttershy",color:"#e5c95f",mane:"#d995a8",
+  accent:"#fff0ae",eye:"#f4c8d7",mark:"♥",room:"CAM 06",
+  side:"left",type:"vent"},
+ {name:"Rarity",color:"#d4d0d9",mane:"#7c61a1",
+  accent:"#ffffff",eye:"#bba8e9",mark:"◆",room:"CAM 05",
+  side:"right",type:"vent"},
+ {name:"Applejack",color:"#c9803d",mane:"#9b512e",
+  accent:"#e9bd73",eye:"#f2d19a",mark:"✿",room:"CAM 04",
+  side:"right",type:"hall"}
+];
+
+function ponySVG(c,face=true){
+ return `<svg viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="metal${characters.indexOf(c)}" x2="0" y2="1">
+ <stop stop-color="${c.color}"/><stop offset="1" stop-color="#34303d"/>
+ </linearGradient></defs>
+ <!-- ears -->
+ <path d="M43 58 L28 5 Q23 -4 40 14 L70 49Z"
+ fill="${c.color}" stroke="#25232b" stroke-width="5"/>
+ <path d="M119 49 L145 5 Q159 -4 150 20 L137 65Z"
+ fill="${c.color}" stroke="#25232b" stroke-width="5"/>
+ <!-- mane -->
+ <path d="M33 53 Q4 20 24 7 Q50 19 70 42 Q110 4 145 22
+ Q170 45 144 66 L139 117 L35 117Z"
+ fill="${c.mane}" stroke="#29232f" stroke-width="5"/>
+ <!-- head -->
+ <path d="M31 57 Q45 34 88 37 Q137 32 150 73
+ L143 125 Q90 157 39 124Z"
+ fill="url(#metal${characters.indexOf(c)})" stroke="#26232d" stroke-width="5"/>
+ <!-- muzzle -->
+ <path d="M49 105 Q90 91 132 105 L127 131 Q89 149 53 131Z"
+ fill="${c.color}" stroke="#29232e" stroke-width="4"/>
+ <!-- eyes -->
+ <ellipse cx="65" cy="82" rx="14" ry="17" fill="#ddd8d0" stroke="#24222a" stroke-width="3"/>
+ <ellipse cx="112" cy="82" rx="14" ry="17" fill="#ddd8d0" stroke="#24222a" stroke-width="3"/>
+ <circle cx="67" cy="83" r="7" fill="${c.eye}"/>
+ <circle cx="110" cy="83" r="7" fill="${c.eye}"/>
+ <circle cx="68" cy="83" r="3" fill="#17141d"/>
+ <circle cx="111" cy="83" r="3" fill="#17141d"/>
+ <!-- mechanical smile -->
+ <path d="M67 119 Q90 132 115 119" fill="none" stroke="#211d25" stroke-width="4"/>
+ <path d="M78 122 V130 M90 124 V133 M102 122 V130"
+ stroke="#d3c9c7" stroke-width="3"/>
+ <!-- joints -->
+ <circle cx="39" cy="110" r="5" fill="#9b929b"/>
+ <circle cx="141" cy="110" r="5" fill="#9b929b"/>
+ <path d="M39 59 L52 67 M128 55 L140 63"
+ stroke="#24222a" stroke-width="3"/>
+ <!-- cutie mark -->
+ <text x="90" y="153" text-anchor="middle" font-size="17"
+ fill="${c.accent}">${c.mark}</text>
+ <!-- bolts -->
+ <circle cx="49" cy="51" r="3" fill="#ddd"/>
+ <circle cx="135" cy="51" r="3" fill="#ddd"/>
+ </svg>`;
+}
+
+function bonnieSVG(reveal=false){
+ return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+ <path d="M65 100 L44 5 Q39 -8 60 10 L120 80Z"
+ fill="#555d71" stroke="#171a21" stroke-width="6"/>
+ <path d="M185 80 L242 10 Q262 -4 255 20 L225 105Z"
+ fill="#555d71" stroke="#171a21" stroke-width="6"/>
+ <path d="M95 220 Q55 240 50 325 L120 330 L150 280 L180 330 L250 325 Q240 240 205 220Z"
+ fill="#51596c" stroke="#191b21" stroke-width="7"/>
+ <rect x="123" y="205" width="54" height="65" fill="#8a8d91" stroke="#222" stroke-width="5"/>
+ <path d="M85 95 Q150 60 215 95 L208 213 Q150 247 92 213Z"
+ fill="#262931" stroke="#16181e" stroke-width="7"/>
+ <g id="bonnieEndo">
+  <circle cx="117" cy="145" r="29" fill="#aaaeb2" stroke="#25272d" stroke-width="5"/>
+  <circle cx="183" cy="145" r="29" fill="#aaaeb2" stroke="#25272d" stroke-width="5"/>
+  <circle cx="117" cy="145" r="13" fill="#d22e40"/>
+  <circle cx="183" cy="145" r="13" fill="#d22e40"/>
+  <circle cx="117" cy="145" r="5" fill="#111"/>
+  <circle cx="183" cy="145" r="5" fill="#111"/>
+  <path d="M117 195 Q150 220 183 195" stroke="#aaa" stroke-width="7" fill="none"/>
+  <path d="M135 194 V211 M150 199 V216 M165 194 V211"
+   stroke="#ccc" stroke-width="5"/>
+ </g>
+ ${reveal?"":`
+ <g id="faceDrag">
+  <path d="M88 96 Q150 62 212 96 L207 211 Q150 235 93 211Z"
+   fill="#555d71" stroke="#1b1d24" stroke-width="6"/>
+  <ellipse cx="116" cy="145" rx="20" ry="25" fill="#e1d7bc" stroke="#191a1d" stroke-width="4"/>
+  <ellipse cx="184" cy="145" rx="20" ry="25" fill="#e1d7bc" stroke="#191a1d" stroke-width="4"/>
+  <circle cx="116" cy="145" r="9" fill="#ad2929"/>
+  <circle cx="184" cy="145" r="9" fill="#ad2929"/>
+  <ellipse cx="150" cy="185" rx="37" ry="23" fill="#aaa8a3"/>
+  <path d="M139 176 Q150 164 161 176 L150 186Z" fill="#242329"/>
+  <path d="M150 187 V202 M132 194 Q150 211 168 194"
+   stroke="#27252a" stroke-width="4" fill="none"/>
+  <circle cx="97" cy="110" r="4" fill="#bbb"/>
+  <circle cx="203" cy="110" r="4" fill="#bbb"/>
+ </g>`}
+ </svg>`;
+}
+
+function buildRoster(){
+ $("ponyRoster").innerHTML=characters.map(c=>
+ `<div class="rosterItem">${ponySVG(c)}<strong>${c.name}</strong></div>`
+ ).join("");
+}
+buildRoster();
+
+// GAME STATE
+let running=false,elapsed=0,power=100,music=100;
+let enemies=[],gameTimer=null,moveTimer=null,musicTimer=null;
+let cameraOpen=false,masked=false,flashOn=false;
+let sealed={left:false,right:false};
+let lights={left:false,right:false};
+let nightLength=180;
+let bonnieTriggered=false;
+
+function showScreen(id){
+ stopGame();
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+}
+
+function startGame(){
+ stopGame();
+ elapsed=0;power=100;music=100;
+ cameraOpen=false;masked=false;flashOn=false;
+ sealed={left:false,right:false};
+ lights={left:false,right:false};
+ bonnieTriggered=false;
+ enemies=characters.map(c=>({...c,position:0,room:c.room}));
+ $("maskOverlay").classList.remove("on");
+ $("cameraPanel").classList.remove("open");
+ $("character").style.display="none";
+ $("musicFill").style.width="100%";
+ $("musicNumber").textContent="100%";
+ $("clock").textContent="12 AM";
+ $("power").textContent="POWER 100%";
+ $("status").textContent="Listen carefully. Something is moving...";
+ $("officeText").textContent="SECURITY OFFICE — SIGNAL STABLE";
+ $("leftDoor").style.opacity="1";
+ $("rightDoor").style.opacity="1";
+ showScreen("game");
+ running=true;
+ gameTimer=setInterval(tick,1000);
+ moveTimer=setInterval(moveEnemies,7500);
+ musicTimer=setInterval(drainMusic,1000);
+ notify("12:00 AM. Your shift begins.");
+}
+
+function stopGame(){
+ running=false;
+ clearInterval(gameTimer);
+ clearInterval(moveTimer);
+ clearInterval(musicTimer);
+}
+
+function tick(){
+ if(!running)return;
+ elapsed++;
+ power=Math.max(0,power-.055);
+ $("power").textContent="POWER "+Math.floor(power)+"%";
+ let hour=Math.min(6,Math.floor(elapsed/nightLength*6));
+ $("clock").textContent=hour===0?"12 AM":hour+" AM";
+
+ if(elapsed>=nightLength){
+  triggerBonnie();
+  return;
+ }
+ if(power<=0){
+  lose("The office has lost power. You can hear something moving...");
+ }
+ if(music<=0){
+  $("status").textContent="THE MUSIC BOX HAS STOPPED. SOMETHING IS WAKING UP.";
+ }
+}
+
+function drainMusic(){
+ if(!running)return;
+ music=Math.max(0,music-.48);
+ $("musicNumber").textContent=Math.floor(music)+"%";
+ $("musicFill").style.width=music+"%";
+ if(music===0 && Math.random()<.08){
+  lose("The music box stopped. Something found you.");
+ }
+}
+
+function windBox(){
+ if(!running||masked)return;
+ music=Math.min(100,music+22);
+ $("musicNumber").textContent=Math.floor(music)+"%";
+ $("musicFill").style.width=music+"%";
+ notify("You wind the music box.");
+}
+
+function toggleCameras(){
+ if(!running||masked)return;
+ cameraOpen=!cameraOpen;
+ $("cameraPanel").classList.toggle("open",cameraOpen);
+ $("camButton").classList.toggle("activeBtn",cameraOpen);
+ $("status").textContent=cameraOpen?"MONITOR ACTIVE":"MONITOR LOWERED";
+ if(cameraOpen)camera("CAM 01");
+}
+
+function camera(name){
+ if(!running||!cameraOpen)return;
+ const roomNames={
+ "CAM 01":"SHOW STAGE","CAM 02":"PRIZE CORNER",
+ "CAM 03":"PARTY ROOM","CAM 04":"LEFT HALL",
+ "CAM 05":"RIGHT HALL","CAM 06":"LEFT VENT",
+ "CAM 07":"RIGHT VENT"
+ };
+ let found=enemies.filter(e=>e.room===name);
+ $("camName").textContent=name+" — "+roomNames[name];
+ $("camCharacter").innerHTML=found.length
+  ?found.map(e=>ponySVG(e)).join("")
+  :"";
+ $("camDescription").textContent=found.length
+  ?found.map(e=>e.name).join(" / ")
+  :"No movement detected.";
+ if(name==="CAM 02"){
+  $("camDescription").textContent+=" — Music box: "+Math.floor(music)+"%";
+ }
+}
+
+function toggleMask(){
+ if(!running)return;
+ if(cameraOpen){
+  cameraOpen=false;
+  $("cameraPanel").classList.remove("open");
+  $("camButton").classList.remove("activeBtn");
+ }
+ masked=!masked;
+ $("maskOverlay").classList.toggle("on",masked);
+ $("maskButton").classList.toggle("activeBtn",masked);
+ $("status").textContent=masked
+  ?"MASK ON — HOLD YOUR BREATH."
+  :"MASK REMOVED — WATCH THE HALLS.";
+}
+
+function flashlight(){
+ if(!running||masked)return;
+ if(cameraOpen){
+  notify("Lower the monitor before using the flashlight.");
+  return;
+ }
+ if(power<1)return;
+ power=Math.max(0,power-1);
+ $("power").textContent="POWER "+Math.floor(power)+"%";
+ $("flashOverlay").classList.add("on");
+ setTimeout(()=>$("flashOverlay").classList.remove("on"),220);
+ $("status").textContent="THE HALLWAY LIGHTS UP.";
+ let threat=enemies.find(e=>e.position>=2);
+ if(threat){
+  if(threat.type==="fast"||threat.type==="hall"){
+   threat.position=0;threat.room="CAM 01";
+   notify("You scared "+threat.name+" away!");
+  }
+ }
+}
+
+function sealVent(side){
+ if(!running)return;
+ sealed[side]=!sealed[side];
+ $(""+(side==="left"?"leftVent":"rightVent")).style.opacity=sealed[side]?1:.25;
+ notify(side.toUpperCase()+" VENT "+(sealed[side]?"SEALED":"OPEN"));
+}
+
+function toggleLight(side){
+ if(!running)return;
+ lights[side]=!lights[side];
+ let door=$(side==="left"?"leftDoor":"rightDoor");
+ door.style.filter=lights[side]?"brightness(2)":"brightness(1)";
+ let e=enemies.find(x=>x.side===side&&x.position>=2);
+ if(e&&lights[side]){
+  notify("You see "+e.name+" in the hallway!");
+  if(e.type==="fast"||e.type==="hall"){
+   e.position=0;e.room="CAM 01";
+  }
+ }
+}
+
+function moveEnemies(){
+ if(!running||bonnieTriggered)return;
+ enemies.forEach(e=>{
+  if(Math.random()>.48)return;
+  e.position=Math.min(3,e.position+1);
+  if(e.type==="music"&&music<30)e.position=Math.min(3,e.position+1);
+  if(e.position===1)e.room="CAM 03";
+  if(e.position===2){
+   if(e.type==="vent")e.room=e.side==="left"?"CAM 06":"CAM 07";
+   else e.room=e.side==="left"?"CAM 04":"CAM 05";
+  }
+  if(e.position>=3)e.room="OFFICE";
+ });
+ let threat=enemies.find(e=>e.position>=3);
+ if(!threat)return;
+
+ $("character").innerHTML=ponySVG(threat);
+ $("character").style.display="block";
+ $("status").textContent=threat.name+" IS IN THE OFFICE!";
+
+ setTimeout(()=>{
+  if(!running)return;
+  if(masked){
+   threat.position=0;threat.room="CAM 01";
+   $("character").style.display="none";
+   $("status").textContent=threat.name+" HAS LEFT.";
+  }else if(threat.type==="vent"&&sealed[threat.side]){
+   threat.position=0;threat.room="CAM 01";
+   $("character").style.display="none";
+   $("status").textContent="THE VENT IS SEALED. YOU'RE SAFE.";
+  }else{
+   lose(threat.name+" caught you without the mask!");
+  }
+ },3500);
+}
+
+function lose(message){
+ if(!running)return;
+ stopGame();
+ $("failText").textContent=message;
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("gameover").classList.add("active");
+}
+
+// SECRET BONNIE ENDING
+function triggerBonnie(){
+ if(!running||bonnieTriggered)return;
+ bonnieTriggered=true;
+ stopGame();
+ $("bonnieTitle").textContent="SOMEONE IS HERE.";
+ $("bonnieArt").innerHTML=bonnieSVG(false);
+ $("bonnieStatus").textContent=
+  "WITHERED BONNIE — FACEPLATE INTACT. HE IS STANDING DIRECTLY IN FRONT OF YOU.";
+ $("maskSequenceButton").style.display="block";
+ $("maskMoment").style.display="none";
+ showScreen("bonnieScene");
+}
+
+function bonnieMask(){
+ $("maskSequenceButton").style.display="none";
+ $("maskMoment").style.display="block";
+ $("bonnieTitle").textContent="...BONNIE?";
+ $("bonnieStatus").textContent=
+  "THE MASK IS ON. BONNIE IS STILL THERE. HE IS VERY CLOSE.";
+ notify("You put on the Freddy mask.");
+}
+
+function removeBonnieMask(){
+ showScreen("faceScene");
+ $("tearArt").innerHTML=bonnieSVG(false);
+ $("tearInstruction").textContent=
+  "DRAG THE FACEPLATE TO THE RIGHT TO REMOVE IT.";
+ $("tearButton").style.display="block";
+ setupFaceDrag();
+}
+
+function setupFaceDrag(){
+ const art=$("tearArt").querySelector("#faceDrag");
+ if(!art)return;
+ let start=0,dragging=false;
+ art.style.cursor="grab";
+ art.style.touchAction="none";
+ art.addEventListener("pointerdown",e=>{
+  dragging=true;start=e.clientX;
+  art.setPointerCapture(e.pointerId);
+ });
+ art.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  let d=Math.max(0,e.clientX-start);
+  art.setAttribute("transform","translate("+Math.min(190,d)+",0) rotate("+Math.min(35,d*.15)+" 150 150)");
+  if(d>105)tearFace();
+ });
+ art.addEventListener("pointerup",()=>{
+  dragging=false;
+  if(!faceRemoved)art.removeAttribute("transform");
+ });
+}
+
+let faceRemoved=false;
+function tearFace(){
+ if(faceRemoved)return;
+ faceRemoved=true;
+ $("tearArt").innerHTML=bonnieSVG(true);
+ $("tearInstruction").textContent="FACEPLATE REMOVED.";
+ $("tearButton").style.display="none";
+ setTimeout(()=>{
+  showScreen("ending");
+  $("endBonnie").innerHTML=bonnieSVG(true);
+ },1400);
+}
+
+// Small atmosphere effects
+function notify(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$("toast").style.display="none",2200);
+}
+setInterval(()=>{
+ if(!running)return;
+ if(Math.random()<.12){
+  $("officeText").textContent="SIGNAL INTERFERENCE...";
+  setTimeout(()=>{
+   if(running)$("officeText").textContent="SECURITY OFFICE — SIGNAL STABLE";
+  },800);
+ }
+},4500);
+</script>
+</body>
+</html>
